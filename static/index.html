@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive Testing Engine — CAT System</title>
+    <meta name="description" content="Computerized Adaptive Testing system using Item Response Theory and Bayesian ability estimation.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ── Animated Background ───────────────────────────────────────── -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- ── Main Container ────────────────────────────────────────────── -->
+    <div id="app">
+
+        <!-- ════════════════════ START SCREEN ═════════════════════════ -->
+        <section id="screen-start" class="screen active">
+            <div class="card glass hero-card">
+                <div class="hero-badge">
+                    <span class="badge-icon">◈</span>
+                    <span>ADAPTIVE ENGINE</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-gradient">Computerized</span><br>
+                    <span class="title-white">Adaptive Testing</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Powered by <strong>2PL Item Response Theory</strong>, 
+                    <strong>Bayesian EAP estimation</strong>, and 
+                    <strong>Fisher Information</strong> item selection.
+                </p>
+
+                <div class="hero-stats">
+                    <div class="stat-pill">
+                        <span class="stat-icon">📐</span>
+                        <div>
+                            <div class="stat-value">2PL IRT</div>
+                            <div class="stat-label">Psychometric Model</div>
+                        </div>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-icon">🧠</span>
+                        <div>
+                            <div class="stat-value">Bayesian EAP</div>
+                            <div class="stat-label">Ability Estimation</div>
+                        </div>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-icon">📊</span>
+                        <div>
+                            <div class="stat-value">Fisher Info</div>
+                            <div class="stat-label">Item Selection</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="start-form">
+                    <div class="input-group">
+                        <label for="user-id-input">Your Name (optional)</label>
+                        <input type="text" id="user-id-input" placeholder="Enter your name..." autocomplete="off">
+                    </div>
+                    <button id="btn-start" class="btn btn-primary btn-lg">
+                        <span>Begin Adaptive Test</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="hero-footer">
+                    <span>Up to 10 questions</span>
+                    <span class="dot">·</span>
+                    <span>Adapts to your level</span>
+                    <span class="dot">·</span>
+                    <span>AI study plan</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ════════════════════ QUESTION SCREEN ══════════════════════ -->
+        <section id="screen-question" class="screen">
+            <div class="question-layout">
+                <!-- Sidebar with live metrics -->
+                <aside class="metrics-sidebar glass">
+                    <div class="metrics-header">
+                        <span class="metrics-icon">◈</span>
+                        <span>Live Metrics</span>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Ability Estimate</div>
+                        <div class="metric-value" id="metric-ability">0.500</div>
+                        <div class="ability-gauge">
+                            <div class="gauge-track">
+                                <div class="gauge-fill" id="gauge-fill"></div>
+                                <div class="gauge-marker" id="gauge-marker"></div>
+                            </div>
+                            <div class="gauge-labels">
+                                <span>0.0</span><span>0.5</span><span>1.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Standard Error</div>
+                        <div class="metric-value" id="metric-se">0.500</div>
+                        <div class="se-bar">
+                            <div class="se-fill" id="se-fill"></div>
+                        </div>
+                        <div class="metric-note">Target: &lt; 0.30</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Questions</div>
+                        <div class="metric-value"><span id="metric-q-num">0</span> / <span id="metric-q-total">10</span></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Score</div>
+                        <div class="metric-value"><span id="metric-correct">0</span> correct</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label">Information Value</div>
+                        <div class="metric-value mono" id="metric-info">—</div>
+                        <div class="metric-note">Fisher Information of current item</div>
+                    </div>
+                </aside>
+
+                <!-- Question area -->
+                <div class="question-main">
+                    <div class="question-header">
+                        <div class="question-badge" id="question-topic">Topic</div>
+                        <div class="question-counter">
+                            Question <span id="q-number">1</span> of <span id="q-total">10</span>
+                        </div>
+                    </div>
+
+                    <div class="card glass question-card">
+                        <h2 class="question-text" id="question-text">Loading...</h2>
+
+                        <div class="options" id="options-container">
+                            <!-- Options rendered by JS -->
+                        </div>
+
+                        <div id="feedback-area" class="feedback-area hidden">
+                            <div id="feedback-content"></div>
+                        </div>
+
+                        <div class="question-actions">
+                            <button id="btn-submit-answer" class="btn btn-primary" disabled>
+                                Submit Answer
+                            </button>
+                            <button id="btn-next-question" class="btn btn-secondary hidden">
+                                Next Question
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ════════════════════ RESULTS SCREEN ═══════════════════════ -->
+        <section id="screen-results" class="screen">
+            <div class="results-layout">
+                <div class="card glass results-hero">
+                    <div class="results-badge">TEST COMPLETE</div>
+                    <h1 class="results-title">Your Results</h1>
+
+                    <div class="results-grid">
+                        <div class="result-stat primary">
+                            <div class="result-stat-label">Ability Score</div>
+                            <div class="result-stat-value" id="result-ability">0.000</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-label">Standard Error</div>
+                            <div class="result-stat-value" id="result-se">0.000</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-label">95% Confidence</div>
+                            <div class="result-stat-value" id="result-ci">[−, +]</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-label">Accuracy</div>
+                            <div class="result-stat-value" id="result-accuracy">0%</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-label">Questions</div>
+                            <div class="result-stat-value" id="result-total">0</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-label">Correct</div>
+                            <div class="result-stat-value" id="result-correct">0</div>
+                        </div>
+                    </div>
+
+                    <div class="result-detail">
+                        <h3>Topics to Review</h3>
+                        <div id="result-topics" class="topic-tags">—</div>
+                    </div>
+
+                    <!-- Ability trajectory chart -->
+                    <div class="result-detail">
+                        <h3>Ability Trajectory</h3>
+                        <canvas id="ability-chart" width="700" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Study Plan Section -->
+                <div class="card glass study-plan-card">
+                    <div class="study-plan-header">
+                        <h2>✨ AI-Powered Study Plan</h2>
+                        <p>Personalised recommendations from Gemini AI</p>
+                    </div>
+                    <div id="study-plan-content" class="study-plan-content">
+                        <div class="study-plan-loading">
+                            <div class="spinner"></div>
+                            <p>Generating your personalised study plan...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response History -->
+                <div class="card glass">
+                    <h3 class="section-title">Response History</h3>
+                    <div class="response-table-wrapper">
+                        <table class="response-table" id="response-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Question</th>
+                                    <th>Result</th>
+                                    <th>Ability</th>
+                                    <th>SE</th>
+                                    <th>Info</th>
+                                </tr>
+                            </thead>
+                            <tbody id="response-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="results-actions">
+                    <button id="btn-restart" class="btn btn-primary btn-lg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+                        <span>Take Another Test</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

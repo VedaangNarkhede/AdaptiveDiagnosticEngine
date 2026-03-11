@@ -1,0 +1,44 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Next.js / Node
+node_modules/
+frontend/node_modules/
+.pnp
+.pnp.js
+.next/
+out/
+build/
+.env*
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Test scripts we created
+test_adaptive_clamping.py
+test_hf.py
+test_adaptive.py
+update_seed.py
